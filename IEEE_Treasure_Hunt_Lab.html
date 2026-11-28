@@ -139,10 +139,36 @@ h1 {
 }
 .reset:hover, .hint-jump:hover { border-color: #6c927f; background: #254b3c; }
 .hint-jump { display: none; margin: 0 .55rem .4rem auto; }
-.terminal-guide {
-  padding: .65rem 1rem;
+.terminal-hint {
+  padding: .4rem .8rem;
+  border-top: 1px solid #26463a;
   background: #10291f;
-  border-bottom: 1px solid #26463a;
+}
+.guide-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: .6rem;
+  min-height: 2.15rem;
+  padding: .25rem .55rem;
+  border: 1px solid #6c927f;
+  border-radius: .35rem;
+  background: transparent;
+  color: #deeee4;
+  font-size: .84rem;
+  font-weight: 700;
+}
+.guide-toggle:hover { background: #254b3c; }
+.guide-toggle::after {
+  content: "";
+  width: .4rem;
+  height: .4rem;
+  border-right: 2px solid currentColor;
+  border-bottom: 2px solid currentColor;
+  transform: translateY(-.1rem) rotate(45deg);
+}
+.guide-toggle[aria-expanded="true"]::after { transform: translateY(.1rem) rotate(225deg); }
+.terminal-guide {
+  padding: .4rem .2rem .2rem;
   color: #d5e7dc;
   font-size: .91rem;
 }
@@ -291,12 +317,15 @@ h1 {
       </div>
       <button class="reset" id="reset-lab" type="button">Επανεκκίνηση</button>
     </div>
-    <p class="terminal-guide" id="terminal-guide">Πληκτρολογήστε <code>ls</code> και πατήστε Enter για να δείτε τα περιεχόμενα του φακέλου.</p>
     <div class="console" id="console" role="log" aria-label="Αποτελέσματα εντολών" tabindex="0"></div>
+    <div class="terminal-hint">
+      <button class="guide-toggle" id="terminal-guide-toggle" type="button" aria-expanded="false" aria-controls="terminal-guide">Υπόδειξη εντολής</button>
+      <p class="terminal-guide" id="terminal-guide" hidden>Πληκτρολογήστε <code>ls</code> και πατήστε Enter για να δείτε τα περιεχόμενα του φακέλου.</p>
+    </div>
     <form class="command-row" id="terminal-form">
       <span class="prompt" aria-hidden="true">$</span>
       <label class="sr-only" for="command">Εντολή τερματικού</label>
-      <input id="command" type="text" aria-describedby="terminal-guide" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="go" required>
+      <input id="command" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="go" required>
       <button class="button button-primary" type="submit">Εκτέλεση</button>
     </form>
     <button class="hint-jump" id="hint-jump" type="button">Μετάβαση στις υποδείξεις</button>
@@ -403,6 +432,7 @@ for (const path of files.keys()) {
 const startActions = document.querySelector("#start-actions");
 const lab = document.querySelector("#lab");
 const guide = document.querySelector("#terminal-guide");
+const guideToggle = document.querySelector("#terminal-guide-toggle");
 const folderDisplay = document.querySelector("#current-folder");
 const consoleLog = document.querySelector("#console");
 const command = document.querySelector("#command");
@@ -427,6 +457,7 @@ let historyIndex = 0;
 let commandDraft = "";
 let shiftNoteRead = false;
 let counterLogRead = false;
+let guideMessage = "";
 
 function renderCodes(element, message) {
   element.replaceChildren();
@@ -441,13 +472,23 @@ function renderCodes(element, message) {
   });
 }
 
-function showGuide(message) {
+function setGuideExpanded(expanded) {
+  guide.hidden = !expanded;
+  guideToggle.setAttribute("aria-expanded", String(expanded));
+  if (expanded) command.setAttribute("aria-describedby", guide.id);
+  else command.removeAttribute("aria-describedby");
+}
+
+function updateGuide(message) {
+  if (message === guideMessage) return;
+  guideMessage = message;
+  setGuideExpanded(false);
   renderCodes(guide, message);
 }
 
 function showDispatchGuide() {
   const dispatchCommand = directory === home ? "cd dispatch" : `cd ${dispatch}`;
-  showGuide(`Εκτελέστε \`${dispatchCommand}\` και μετά \`ls\` για να δείτε τους φακέλους των αποστολών.`);
+  updateGuide(`Εκτελέστε \`${dispatchCommand}\` και μετά \`ls\` για να δείτε τους φακέλους των αποστολών.`);
 }
 
 function writeLine(message, kind = "", lang = "") {
@@ -500,11 +541,11 @@ function listDirectory(args) {
   writeLine(entries.sort().join("   ") || "Ο φάκελος είναι κενός.");
   if (path !== directory) return;
   if (path === home && !shiftNoteRead && !found.has(targets[0].path)) {
-    showGuide("Τα ονόματα που τελειώνουν σε `/` δείχνουν φακέλους. Διαβάστε το σημείωμα της βάρδιας με `cat shift-note.txt`.");
+    updateGuide("Τα ονόματα που τελειώνουν σε `/` δείχνουν φακέλους. Διαβάστε το σημείωμα της βάρδιας με `cat shift-note.txt`.");
   } else if (path === dispatch && !found.has(targets[0].path)) {
-    showGuide("Μπείτε με `cd` στον φάκελο της αποστολής που αναφέρει το `shift-note.txt`. Μετά εκτελέστε `ls` για να δείτε τα αρχεία.");
+    updateGuide("Μπείτε με `cd` στον φάκελο της αποστολής που αναφέρει το `shift-note.txt`. Μετά εκτελέστε `ls` για να δείτε τα αρχεία.");
   } else if (path === lanternStall && showHidden && !found.has(targets[2].path)) {
-    showGuide("Χρησιμοποιήστε `cat` με το ακριβές όνομα της απόδειξης. Συμπεριλάβετε την αρχική τελεία.");
+    updateGuide("Χρησιμοποιήστε `cat` με το ακριβές όνομα της απόδειξης. Συμπεριλάβετε την αρχική τελεία.");
   }
 }
 
@@ -548,7 +589,7 @@ function readFile(args) {
     writeLine(`Αυτή η καταγραφή αφορά το δέμα 42. Για το δέμα 24, ελέγξτε ${source}.`, "note");
   } else if (path === counterLog && !found.has(targets[2].path)) {
     counterLogRead = true;
-    showGuide(directory === lanternStall
+    updateGuide(directory === lanternStall
       ? listHiddenGuide
       : `Εκτελέστε \`cd ${lanternStall}\` και μετά \`ls -a\` για να δείτε και τα κρυφά αρχεία.`);
   }
@@ -561,11 +602,11 @@ function readFile(args) {
   found.add(path);
   updateProgress();
   if (!activeTarget) {
-    showGuide("Επιλέξτε «Εμφάνιση τροπαίου» για να δείτε τη διαδρομή και να κατεβάσετε τα ευρήματα.");
+    updateGuide("Επιλέξτε «Εμφάνιση τροπαίου» για να δείτε τη διαδρομή και να κατεβάσετε τα ευρήματα.");
   } else if (activeTarget === targets[0] && shiftNoteRead) {
     showDispatchGuide();
   } else {
-    showGuide(activeTarget.guide);
+    updateGuide(activeTarget.guide);
   }
   if (found.size === 1) {
     writeLine("Βρέθηκε 1 από τα 3 στοιχεία. Αλλάξτε ρόλους και δείξτε στον συμπαίκτη σας το στοιχείο που βρήκατε.", "found");
@@ -593,7 +634,7 @@ function runCommand(input) {
       directory = nextDirectory;
       folderDisplay.textContent = directory;
       if (activeTarget) {
-        showGuide(directory === lanternStall && counterLogRead && !found.has(targets[2].path)
+        updateGuide(directory === lanternStall && counterLogRead && !found.has(targets[2].path)
           ? listHiddenGuide
           : "Εκτελέστε `ls` για να δείτε τι έχει ο φάκελος. Με `cd` μπαίνετε σε φάκελο και με `cat` διαβάζετε αρχείο.");
       }
@@ -643,7 +684,8 @@ function reset() {
   trophyButton.setAttribute("aria-expanded", "false");
   shiftNoteRead = false;
   counterLogRead = false;
-  showGuide("Πληκτρολογήστε `ls` και πατήστε Enter για να δείτε τα περιεχόμενα του φακέλου.");
+  setGuideExpanded(false);
+  updateGuide("Πληκτρολογήστε `ls` και πατήστε Enter για να δείτε τα περιεχόμενα του φακέλου.");
   updateProgress();
   writeLine("Καλώς ήρθατε στο αρχείο της χριστουγεννιάτικης αγοράς. Τα αρχεία είναι μέρος της προσομοίωσης.", "note");
   command.focus();
@@ -655,6 +697,7 @@ document.querySelector("#start-lab").addEventListener("click", () => {
   reset();
 });
 document.querySelector("#reset-lab").addEventListener("click", reset);
+guideToggle.addEventListener("click", () => setGuideExpanded(guide.hidden));
 
 document.querySelector("#terminal-form").addEventListener("submit", (event) => {
   event.preventDefault();
@@ -720,7 +763,7 @@ trophyButton.addEventListener("click", () => {
   document.querySelector("#reward-title").focus();
   trophyButton.hidden = true;
   trophyInstruction.textContent = "Το δέμα 24 βρέθηκε στο κιβώτιο 3, κάτω από τον πάγκο με τα φανάρια.";
-  showGuide("Επιλέξτε «Λήψη ευρημάτων» για να αποθηκεύσετε τη διαδρομή σε ένα αρχείο κειμένου.");
+  updateGuide("Επιλέξτε «Λήψη ευρημάτων» για να αποθηκεύσετε τη διαδρομή σε ένα αρχείο κειμένου.");
 });
 
 document.querySelector("#download-findings").addEventListener("click", () => {
