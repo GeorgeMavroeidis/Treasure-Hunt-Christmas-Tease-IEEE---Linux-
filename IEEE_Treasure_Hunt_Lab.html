@@ -1,0 +1,742 @@
+<!doctype html>
+<html lang="el">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>Κυνήγι θησαυρού στο Linux · Φοιτητικό Παράρτημα IEEE</title>
+<style>
+:root {
+  font: 16px/1.55 system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  color: #142a23;
+  background: #f3f6ee;
+  --forest: #112d24;
+  --ink: #142a23;
+  --muted: #496255;
+  --lime: #dcf791;
+  --line: #d4e0d4;
+  --focus: #208257;
+  --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body, h1, h2, p, ol { margin: 0; }
+button, input { font: inherit; }
+code { font-family: var(--mono); }
+button { cursor: pointer; }
+button:focus-visible, input:focus-visible, [tabindex]:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 3px;
+}
+
+.wrap { width: min(70rem, calc(100% - 3rem)); margin-inline: auto; }
+.hero {
+  background: radial-gradient(ellipse at 97% 0, #244f38, transparent 65%), var(--forest);
+  color: #fff;
+  border-bottom: 1px solid #315743;
+}
+.hero-inner {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(14rem, 19rem);
+  gap: clamp(1.4rem, 5vw, 5.5rem);
+  align-items: center;
+  padding-block: clamp(1.55rem, 4vw, 3rem);
+}
+.brand {
+  color: var(--lime);
+  font-size: .77rem;
+  font-weight: 750;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+}
+h1 {
+  margin: .25rem 0 .55rem;
+  font-size: clamp(2.25rem, 6.4vw, 4.65rem);
+  line-height: 1.04;
+  letter-spacing: -.05em;
+  text-wrap: balance;
+}
+.brief { max-width: 34rem; color: #e6f0e9; font-size: clamp(1.02rem, 2vw, 1.2rem); }
+.start-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .65rem .9rem; margin-top: 1.25rem; }
+.start-actions span { color: #c3d8c9; font-size: .9rem; }
+.pair {
+  padding: .9rem 0 .9rem 1.15rem;
+  border-left: 1px solid #739278;
+  color: #e6f0e9;
+  font-size: .9rem;
+}
+.pair h2 { margin-bottom: .25rem; color: #fff; font-size: 1rem; }
+.pair p + p { margin-top: .45rem; }
+.pair strong { color: var(--lime); }
+
+.button {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 2.65rem;
+  padding: .5rem .85rem;
+  border: 1px solid #27513e;
+  border-radius: .45rem;
+  background: #27513e;
+  color: white;
+  font-weight: 700;
+  line-height: 1.25;
+}
+.button:hover { background: #193d2c; }
+.button-primary { border-color: var(--lime); background: var(--lime); color: #132d23; }
+.button-primary:hover { border-color: #edffc0; background: #edffc0; }
+.button-plain { border-color: #b7cbbb; background: transparent; color: #204b35; }
+.button-plain:hover { background: #edf6ec; }
+.button[aria-disabled="true"], .button:disabled {
+  border-color: #dae3da;
+  background: #edf1ec;
+  color: #58685d;
+  cursor: default;
+}
+.hero button:focus-visible, .terminal :focus-visible { outline-color: #abedba; }
+
+.lab {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(15rem, 19rem);
+  align-items: start;
+  gap: 1.15rem;
+  padding-block: 1.25rem 2.5rem;
+}
+.terminal, .card { overflow: hidden; border: 1px solid var(--line); border-radius: .85rem; }
+.terminal {
+  border-color: #26463a;
+  background: #0b201a;
+  color: #eef7ef;
+  box-shadow: 0 .75rem 1.75rem #173c2612;
+}
+.terminal-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: .35rem .85rem;
+  padding: .65rem .9rem .65rem 1rem;
+  background: #17382d;
+  border-bottom: 1px solid #446555;
+}
+.terminal-head h2 { font-size: 1rem; }
+.terminal-location {
+  color: #d5e7dc;
+  font-size: .84rem;
+  overflow-wrap: anywhere;
+}
+.terminal-location code { color: var(--lime); }
+.reset, .hint-jump {
+  padding: .3rem .5rem;
+  border: 1px solid transparent;
+  border-radius: .35rem;
+  background: transparent;
+  color: #deeee4;
+  font-size: .84rem;
+  text-decoration: underline;
+  text-underline-offset: .15em;
+}
+.reset:hover, .hint-jump:hover { border-color: #6c927f; background: #254b3c; }
+.hint-jump { display: none; margin: 0 .55rem .4rem auto; }
+.terminal-guide {
+  padding: .65rem 1rem;
+  background: #10291f;
+  border-bottom: 1px solid #26463a;
+  color: #d5e7dc;
+  font-size: .91rem;
+}
+.terminal-guide code { color: var(--lime); font-weight: 700; }
+.console {
+  height: clamp(12rem, 33vh, 19rem);
+  padding: .85rem 1rem;
+  overflow: auto;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+  font: .9rem/1.6 var(--mono);
+  scrollbar-color: #5a7a68 #0b201a;
+}
+.console-command { margin-top: .48em; color: #cffba0; }
+.console-command:first-child { margin-top: 0; }
+.console-note { color: #bcd6c8; }
+.console-error { color: #ffd2bd; }
+.console-found { color: #dcf791; font-weight: 700; }
+.command-row {
+  display: flex;
+  gap: .55rem;
+  align-items: center;
+  padding: .65rem .8rem;
+  background: #17382d;
+  border-top: 1px solid #446555;
+}
+.prompt { color: var(--lime); font: 700 1rem var(--mono); }
+.command-row input {
+  width: 100%;
+  min-width: 0;
+  padding: .58rem .55rem;
+  border: 1px solid #789988;
+  border-radius: .42rem;
+  background: #f8fdf7;
+  color: var(--ink);
+  font: 1rem var(--mono);
+}
+
+.sidebar { display: grid; gap: .8rem; }
+.card { padding: .93rem 1rem; background: #fff; }
+.card h2 { font-size: 1.05rem; }
+.progress-head { display: flex; align-items: center; justify-content: space-between; gap: .4rem; }
+.progress-count {
+  flex: none;
+  padding: .12rem .55rem;
+  border-radius: 1rem;
+  background: #e7f0e5;
+  color: #214c35;
+  font: 700 .88rem/1.5 var(--mono);
+}
+.progress-list { padding: .55rem 0 0; list-style: none; }
+.progress-list li {
+  display: grid;
+  grid-template-columns: 1.04rem 1fr;
+  align-items: center;
+  gap: .55rem;
+  padding-block: .27rem;
+  color: #44584d;
+}
+.progress-list li[data-found="true"] { color: #18523a; font-weight: 700; }
+.check {
+  display: grid;
+  place-items: center;
+  width: .95rem;
+  aspect-ratio: 1;
+  border: 1px solid #819c89;
+  border-radius: 50%;
+}
+[data-found="true"] .check { border: 0; background: #246446; }
+[data-found="true"] .check::after {
+  content: "";
+  width: .22rem;
+  height: .38rem;
+  border-right: 2px solid #fff;
+  border-bottom: 2px solid #fff;
+  transform: translateY(-1px) rotate(45deg);
+}
+.goal-card { background: #f8fbf3; }
+.goal-card p, .trophy-card p { margin-top: .25rem; color: var(--muted); font-size: .92rem; }
+.goal-card button, .trophy-card button { margin-top: .65rem; }
+.hint-list { padding-left: 1.1rem; color: #314f40; font-size: .88rem; }
+.hint-list li { margin-top: .55rem; overflow-wrap: anywhere; }
+.hint-list code { padding: .05em .2em; border-radius: .18rem; background: #e5eee1; }
+.trophy-card[data-unlocked="true"] { border-color: #abc27c; background: #f3f8e6; }
+.reward { margin-top: .85rem; padding-top: .85rem; border-top: 1px solid #cad8b6; }
+.reward h3 { margin: 0; font-size: 1.1rem; }
+.findings { padding: 0 0 0 1.2rem; margin-top: .4rem; }
+.findings li { margin-block: .45rem; }
+.findings strong, .findings code { display: block; }
+.findings strong { font-size: .93rem; }
+.findings code { color: var(--muted); font-size: .75rem; overflow-wrap: anywhere; }
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+@media (max-width: 47rem) {
+  .hero-inner { gap: 1.1rem; }
+  .lab { grid-template-columns: minmax(0, 1fr); }
+  .hint-jump { display: block; }
+  .sidebar { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .trophy-card { grid-column: 1 / -1; }
+}
+@media (max-width: 34rem) {
+  .wrap { width: calc(100% - 1.4rem); }
+  .hero-inner, .sidebar { grid-template-columns: minmax(0, 1fr); }
+  .hero-inner { padding-block: 1.35rem; }
+  .pair { padding-block: .25rem; }
+  .lab { gap: .75rem; padding-top: .75rem; }
+  .console { height: 11rem; }
+  .command-row { gap: .4rem; padding-inline: .6rem; }
+  .command-row .button { padding-inline: .55rem; }
+}
+</style>
+</head>
+<body>
+<header class="hero">
+  <div class="wrap hero-inner">
+    <div>
+      <p class="brand">Φοιτητικό Παράρτημα IEEE</p>
+      <h1>Κυνήγι θησαυρού στο Linux</h1>
+      <p class="brief">Η χριστουγεννιάτικη αγορά έκλεισε. Ο βιβλιοπώλης περιμένει ακόμη το δέμα 24. Ακολουθήστε τα στοιχεία για να βρείτε πού το άφησαν.</p>
+      <div class="start-actions" id="start-actions">
+        <button class="button button-primary" id="start-lab" type="button">Έναρξη κυνηγιού</button>
+        <span>Προσομοίωση Linux στον περιηγητή</span>
+      </div>
+    </div>
+    <div class="pair">
+      <h2>Δουλέψτε σε δυάδες</h2>
+      <p>Ο ένας πληκτρολογεί. Ο άλλος διαβάζει τα στοιχεία και προτείνει το επόμενο βήμα.</p>
+      <p><strong>Αλλάξτε ρόλους στο 1/3.</strong> Δείξτε στον συμπαίκτη σας το πρώτο στοιχείο που βρήκατε.</p>
+    </div>
+  </div>
+</header>
+<main class="wrap lab" id="lab" hidden>
+  <section class="terminal" aria-labelledby="terminal-title">
+    <div class="terminal-head">
+      <div>
+        <h2 id="terminal-title">Τερματικό εξάσκησης</h2>
+        <p class="terminal-location">Τρέχων φάκελος <code id="current-folder">/market</code></p>
+      </div>
+      <button class="reset" id="reset-lab" type="button">Επανεκκίνηση</button>
+    </div>
+    <p class="terminal-guide" id="terminal-guide">Πληκτρολογήστε <code>ls</code> και πατήστε Enter για να δείτε τα περιεχόμενα του φακέλου.</p>
+    <div class="console" id="console" role="log" aria-label="Αποτελέσματα εντολών" tabindex="0"></div>
+    <form class="command-row" id="terminal-form">
+      <span class="prompt" aria-hidden="true">$</span>
+      <label class="sr-only" for="command">Εντολή τερματικού</label>
+      <input id="command" type="text" aria-describedby="terminal-guide" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="go" required>
+      <button class="button button-primary" type="submit">Εκτέλεση</button>
+    </form>
+    <button class="hint-jump" id="hint-jump" type="button">Μετάβαση στις υποδείξεις</button>
+  </section>
+  <aside class="sidebar" aria-label="Πρόοδος και υποδείξεις">
+    <section class="card" aria-labelledby="progress-title">
+      <div class="progress-head">
+        <h2 id="progress-title">Τα ευρήματά σας</h2>
+        <output class="progress-count" id="progress-count" aria-label="Στοιχεία που βρέθηκαν">0/3</output>
+      </div>
+      <ol class="progress-list" id="progress-list">
+        <li><span class="check" aria-hidden="true"></span><span>Σήμανση δέματος <span class="sr-only">εκκρεμεί</span></span></li>
+        <li><span class="check" aria-hidden="true"></span><span>Παράδοση <span class="sr-only">εκκρεμεί</span></span></li>
+        <li><span class="check" aria-hidden="true"></span><span>Τελική απόδειξη <span class="sr-only">εκκρεμεί</span></span></li>
+      </ol>
+    </section>
+    <section class="card goal-card" id="goal-card" aria-labelledby="goal-title">
+      <h2 id="goal-title">Επόμενη ερώτηση</h2>
+      <p id="current-goal">Πώς ξεχώριζε το δέμα του βιβλιοπώλη;</p>
+      <ol class="hint-list" id="hint-list" aria-live="polite"></ol>
+      <button class="button button-plain" id="hint-button" type="button">Δείξε υπόδειξη</button>
+    </section>
+    <section class="card trophy-card" id="trophy-card" aria-labelledby="trophy-title">
+      <h2 id="trophy-title">Τρόπαιο</h2>
+      <p id="trophy-instruction">Βρείτε τα τρία στοιχεία για να ξεκλειδώσετε το τρόπαιο.</p>
+      <button class="button" id="trophy-button" type="button" aria-controls="reward" aria-expanded="false" disabled>Εμφάνιση τροπαίου</button>
+      <div class="reward" id="reward" hidden>
+        <h3 id="reward-title" tabindex="-1"><span aria-hidden="true">🏆</span> Βρήκατε το χαμένο δέμα!</h3>
+        <ol class="findings" id="findings-list"></ol>
+        <button class="button button-plain" id="download-findings" type="button">Λήψη ευρημάτων</button>
+      </div>
+    </section>
+  </aside>
+</main>
+<noscript><p class="wrap">Ενεργοποιήστε τη JavaScript στον περιηγητή σας για να χρησιμοποιήσετε το τερματικό.</p></noscript>
+<script>
+"use strict";
+
+const home = "/market";
+const dispatch = `${home}/dispatch`;
+const packingShed = `${home}/packing-shed`;
+const lanternStall = `${home}/stalls/lantern`;
+const shiftNote = `${home}/shift-note.txt`;
+const morningManifest = `${dispatch}/morning/manifest.txt`;
+const redHandover = `${packingShed}/red/handover.txt`;
+const counterLog = `${lanternStall}/counter-log.txt`;
+const listHiddenGuide = "Εκτελέστε `ls -a` για να δείτε και τα ονόματα που αρχίζουν με τελεία.";
+const targets = [
+  {
+    path: `${dispatch}/evening/manifest.txt`,
+    finding: "Δέμα 24 με μπλε σπάγκο",
+    downloadFinding: "Parcel 24 · blue string",
+    goal: "Πώς ξεχώριζε το δέμα του βιβλιοπώλη;",
+    guide: "Διαβάστε το σημείωμα της βάρδιας με `cat /market/shift-note.txt` για να βρείτε ποια αποστολή μετέφερε το δέμα.",
+    hints: [
+      "Διαβάστε το σημείωμα με `cat /market/shift-note.txt`. Ποια αποστολή μετέφερε το δέμα 24;",
+      "Εκτελέστε `cd /market/dispatch` και μετά `ls`. Μπείτε στον φάκελο της σωστής αποστολής και διαβάστε τη λίστα δεμάτων `manifest.txt`.",
+      "Διαβάστε τη λίστα με `cat /market/dispatch/evening/manifest.txt`."
+    ]
+  },
+  {
+    path: `${packingShed}/blue/handover.txt`,
+    finding: "Παράδοση στον πάγκο με τα φανάρια",
+    downloadFinding: "Handed to the lantern stall",
+    goal: "Ποιος πάγκος παρέλαβε το δέμα από το υπόστεγο;",
+    guide: "Χρησιμοποιήστε `cd` με την πλήρη διαδρομή του υπόστεγου που δίνει το `manifest.txt`. Μετά εκτελέστε `ls`.",
+    hints: [
+      "Η λίστα δεμάτων αναφέρει το χρώμα του σπάγκου. Στο υπόστεγο, οι φάκελοι έχουν ονόματα χρωμάτων.",
+      "Εκτελέστε `cd /market/packing-shed` και μετά `ls`. Μπείτε στον φάκελο που ταιριάζει με το χρώμα του σπάγκου και διαβάστε το `handover.txt`.",
+      "Διαβάστε την καταγραφή της παράδοσης με `cat /market/packing-shed/blue/handover.txt`."
+    ]
+  },
+  {
+    path: `${lanternStall}/.late-receipt.txt`,
+    finding: "Κιβώτιο 3 κάτω από τον πάγκο",
+    downloadFinding: "Box 3 under the counter",
+    goal: "Πού άφησαν το δέμα 24;",
+    guide: "Χρησιμοποιήστε `cd` με τη διαδρομή για τους πάγκους που δίνει το `handover.txt`. Βρείτε το `counter-log.txt` του σωστού πάγκου.",
+    hints: [
+      "Το `handover.txt` λέει ποιος πάγκος παρέλαβε το δέμα. Διαβάστε το `counter-log.txt` του πάγκου για να δείτε πού καταγράφονται οι παραλαβές μετά το κλείσιμο.",
+      "Στον φάκελο του πάγκου, χρησιμοποιήστε `ls -a` για να δείτε και τα ονόματα που αρχίζουν με τελεία. Κρατήστε την τελεία όταν διαβάσετε την απόδειξη με `cat`.",
+      "Διαβάστε την απόδειξη με `cat /market/stalls/lantern/.late-receipt.txt`."
+    ]
+  }
+];
+const files = new Map([
+  [shiftNote, "Closing shift, 23 December. Parcel 24 for the book stall went out in the evening. Look in dispatch/. Each run has its own folder. The manifest.txt file lists the parcels."],
+  [targets[0].path, "Evening dispatch · Parcel 24 · Book stall · Blue string. The packing shed took the parcel. Look in /market/packing-shed. The folder that matches the string color has the handover.txt file."],
+  [morningManifest, "Morning dispatch · Parcel 42 · Candle stall · Red string."],
+  [targets[1].path, "Parcel 24, blue string. Rain came through the shed roof as the market closed. The person at the lantern stall took the parcel inside. Look under /market/stalls for the lantern stall’s records."],
+  [redHandover, "Parcel 42, red string. It went to the candle stall."],
+  [counterLog, "We closed the stall. The scanner saves receipts for later deliveries in this folder. Their names start with a dot."],
+  [targets[2].path, "After closing · Parcel 24 for the bookseller. I left it in box 3 under the counter to keep the books dry."]
+]);
+const directories = new Set(["/"]);
+for (const path of files.keys()) {
+  let parent = "";
+  for (const part of path.split("/").slice(1, -1)) {
+    parent += "/" + part;
+    directories.add(parent);
+  }
+}
+
+const startActions = document.querySelector("#start-actions");
+const lab = document.querySelector("#lab");
+const guide = document.querySelector("#terminal-guide");
+const folderDisplay = document.querySelector("#current-folder");
+const consoleLog = document.querySelector("#console");
+const command = document.querySelector("#command");
+const progressCount = document.querySelector("#progress-count");
+const progressItems = [...document.querySelectorAll("#progress-list li")];
+const goalCard = document.querySelector("#goal-card");
+const hintJump = document.querySelector("#hint-jump");
+const goalText = document.querySelector("#current-goal");
+const hintList = document.querySelector("#hint-list");
+const hintButton = document.querySelector("#hint-button");
+const trophyCard = document.querySelector("#trophy-card");
+const trophyInstruction = document.querySelector("#trophy-instruction");
+const trophyButton = document.querySelector("#trophy-button");
+const reward = document.querySelector("#reward");
+
+const found = new Set();
+const history = [];
+let directory = home;
+let activeTarget;
+let hintCount = 0;
+let historyIndex = 0;
+let commandDraft = "";
+let shiftNoteRead = false;
+let counterLogRead = false;
+
+function renderCodes(element, message) {
+  element.replaceChildren();
+  message.split("`").forEach((part, index) => {
+    if (index % 2 === 0) {
+      element.append(part);
+      return;
+    }
+    const code = document.createElement("code");
+    code.textContent = part;
+    element.append(code);
+  });
+}
+
+function showGuide(message) {
+  renderCodes(guide, message);
+}
+
+function showDispatchGuide() {
+  const dispatchCommand = directory === home ? "cd dispatch" : `cd ${dispatch}`;
+  showGuide(`Εκτελέστε \`${dispatchCommand}\` και μετά \`ls\` για να δείτε τους φακέλους των αποστολών.`);
+}
+
+function writeLine(message, kind = "", lang = "") {
+  const line = document.createElement("div");
+  line.textContent = message;
+  if (kind) line.className = `console-${kind}`;
+  if (lang) line.lang = lang;
+  consoleLog.append(line);
+}
+
+function resolvePath(input) {
+  let path = input.startsWith("/") ? "/" : directory;
+  for (const part of input.split("/")) {
+    if (!directories.has(path)) throw new Error(`Το ${path} δεν είναι φάκελος. Χρησιμοποιήστε ls για να δείτε τους φακέλους.`);
+    if (part === "" || part === ".") continue;
+    if (part === "..") {
+      path = path.slice(0, path.lastIndexOf("/")) || "/";
+      continue;
+    }
+    path = `${path === "/" ? "" : path}/${part}`;
+    if (!directories.has(path) && !files.has(path)) {
+      const recovery = input.startsWith("/")
+        ? "Ελέγξτε την ορθογραφία και τα πεζά ή κεφαλαία σε κάθε τμήμα της διαδρομής."
+        : "Ελέγξτε τον φάκελό σας με pwd και τα ονόματα με ls. Η πλήρης διαδρομή αρχίζει με / από τη ρίζα.";
+      throw new Error(`Δεν βρέθηκε το αρχείο ή ο φάκελος ${path}. ${recovery}`);
+    }
+  }
+  return path;
+}
+
+function listDirectory(args) {
+  const names = args.filter((arg) => arg !== "-a");
+  if (names.length > 1 || names.some((name) => name.startsWith("-"))) {
+    throw new Error("Δοκιμάστε ls ή ls -a. Μπορείτε να προσθέσετε το όνομα ενός φακέλου.");
+  }
+  const path = names.length ? resolvePath(names[0]) : directory;
+  if (files.has(path)) {
+    writeLine(names[0]);
+    return;
+  }
+  const showHidden = args.includes("-a");
+  const prefix = path === "/" ? "/" : `${path}/`;
+  const entries = [];
+  for (const entry of [...directories, ...files.keys()]) {
+    if (!entry.startsWith(prefix)) continue;
+    const name = entry.slice(prefix.length);
+    if (!name || name.includes("/") || (!showHidden && name.startsWith("."))) continue;
+    entries.push(directories.has(entry) ? name + "/" : name);
+  }
+  writeLine(entries.sort().join("   ") || "Ο φάκελος είναι κενός.");
+  if (path !== directory) return;
+  if (path === home && !shiftNoteRead && !found.has(targets[0].path)) {
+    showGuide("Τα ονόματα που τελειώνουν σε `/` δείχνουν φακέλους. Διαβάστε το σημείωμα της βάρδιας με `cat shift-note.txt`.");
+  } else if (path === dispatch && !found.has(targets[0].path)) {
+    showGuide("Μπείτε με `cd` στον φάκελο της αποστολής που αναφέρει το `shift-note.txt`. Μετά εκτελέστε `ls` για να δείτε τα αρχεία.");
+  } else if (path === lanternStall && showHidden && !found.has(targets[2].path)) {
+    showGuide("Χρησιμοποιήστε `cat` με το ακριβές όνομα της απόδειξης. Συμπεριλάβετε την αρχική τελεία.");
+  }
+}
+
+function updateProgress() {
+  progressCount.textContent = `${found.size}/${targets.length}`;
+  progressItems.forEach((item, index) => {
+    const wasFound = found.has(targets[index].path);
+    item.dataset.found = String(wasFound);
+    item.querySelector(".sr-only").textContent = wasFound ? "βρέθηκε" : "εκκρεμεί";
+  });
+
+  const nextTarget = targets.find((target) => !found.has(target.path));
+  goalCard.hidden = !nextTarget;
+  hintJump.hidden = !nextTarget;
+  if (nextTarget && nextTarget !== activeTarget) {
+    goalText.textContent = nextTarget.goal;
+    hintCount = 0;
+    hintList.replaceChildren();
+    hintButton.textContent = "Δείξε υπόδειξη";
+    hintButton.removeAttribute("aria-disabled");
+  }
+  activeTarget = nextTarget;
+
+  trophyCard.dataset.unlocked = String(!nextTarget);
+  trophyButton.disabled = Boolean(nextTarget);
+  trophyInstruction.textContent = nextTarget
+    ? "Βρείτε τα τρία στοιχεία για να ξεκλειδώσετε το τρόπαιο."
+    : "Βρήκατε και τα τρία στοιχεία. Εμφανίστε το τρόπαιο.";
+}
+
+function readFile(args) {
+  if (args.length !== 1) throw new Error("Γράψτε cat και μετά το όνομα ενός αρχείου.");
+  const path = resolvePath(args[0]);
+  if (!files.has(path)) throw new Error(`Το ${path} είναι φάκελος. Χρησιμοποιήστε ls για να δείτε τι περιέχει.`);
+  writeLine(files.get(path), "", "en");
+  if (path === shiftNote && !found.has(targets[0].path)) {
+    shiftNoteRead = true;
+    showDispatchGuide();
+  } else if (path === morningManifest || path === redHandover) {
+    const source = path === morningManifest ? "την αποστολή στο shift-note.txt" : "το χρώμα του σπάγκου στο manifest.txt";
+    writeLine(`Αυτή η καταγραφή αφορά το δέμα 42. Για το δέμα 24, ελέγξτε ${source}.`, "note");
+  } else if (path === counterLog && !found.has(targets[2].path)) {
+    counterLogRead = true;
+    showGuide(directory === lanternStall
+      ? listHiddenGuide
+      : `Εκτελέστε \`cd ${lanternStall}\` και μετά \`ls -a\` για να δείτε και τα κρυφά αρχεία.`);
+  }
+
+  if (!targets.some((target) => target.path === path)) return;
+  if (found.has(path)) {
+    writeLine(`Το στοιχείο έχει ήδη μετρήσει. Πρόοδος ${found.size}/${targets.length}.`, "note");
+    return;
+  }
+  found.add(path);
+  updateProgress();
+  if (!activeTarget) {
+    showGuide("Επιλέξτε «Εμφάνιση τροπαίου» για να δείτε τη διαδρομή και να κατεβάσετε τα ευρήματα.");
+  } else if (activeTarget === targets[0] && shiftNoteRead) {
+    showDispatchGuide();
+  } else {
+    showGuide(activeTarget.guide);
+  }
+  if (found.size === 1) {
+    writeLine("Βρέθηκε 1 από τα 3 στοιχεία. Αλλάξτε ρόλους και δείξτε στον συμπαίκτη σας το στοιχείο που βρήκατε.", "found");
+  } else {
+    writeLine(found.size === targets.length
+      ? "Βρήκατε και τα τρία στοιχεία. Επιλέξτε «Εμφάνιση τροπαίου»."
+      : `Πρόοδος ${found.size}/${targets.length}.`, "found");
+  }
+}
+
+function runCommand(input) {
+  const [name, ...args] = input.split(/\s+/);
+  switch (name) {
+    case "pwd":
+      if (args.length) throw new Error("Γράψτε μόνο pwd.");
+      writeLine(directory);
+      break;
+    case "ls":
+      listDirectory(args);
+      break;
+    case "cd": {
+      if (args.length > 1) throw new Error("Γράψτε cd με το όνομα ενός μόνο φακέλου.");
+      const nextDirectory = resolvePath(args[0] || home);
+      if (!directories.has(nextDirectory)) throw new Error(`Το ${nextDirectory} είναι αρχείο. Διαβάστε το με cat.`);
+      directory = nextDirectory;
+      folderDisplay.textContent = directory;
+      if (activeTarget) {
+        showGuide(directory === lanternStall && counterLogRead && !found.has(targets[2].path)
+          ? listHiddenGuide
+          : "Εκτελέστε `ls` για να δείτε τι έχει ο φάκελος. Με `cd` μπαίνετε σε φάκελο και με `cat` διαβάζετε αρχείο.");
+      }
+      break;
+    }
+    case "cat":
+      readFile(args);
+      break;
+    case "help":
+      if (args.length) throw new Error("Γράψτε μόνο help.");
+      writeLine([
+        "pwd           δείχνει τον τρέχοντα φάκελο",
+        "ls            δείχνει αρχεία και φακέλους",
+        "cd folder     μπαίνει στον φάκελο που δίνετε",
+        "cd ..         ανεβαίνει έναν φάκελο",
+        "cd            επιστρέφει στο /market",
+        "cat file      εμφανίζει το περιεχόμενο ενός αρχείου",
+        "ls -a         δείχνει και τα κρυφά αρχεία",
+        "help          εμφανίζει αυτή τη λίστα",
+        "clear         καθαρίζει την οθόνη του τερματικού",
+        "",
+        "Στη θέση του folder και του file γράψτε το όνομα του φακέλου ή του αρχείου.",
+        "Οι διαδρομές που αρχίζουν με / ξεκινούν από τη ρίζα. Οι υπόλοιπες ξεκινούν από τον τρέχοντα φάκελο."
+      ].join("\n"));
+      break;
+    case "clear":
+      if (args.length) throw new Error("Γράψτε μόνο clear.");
+      consoleLog.replaceChildren();
+      break;
+    default:
+      throw new Error(`Άγνωστη εντολή «${name}». Γράψτε help για να δείτε τις διαθέσιμες εντολές.`);
+  }
+}
+
+function reset() {
+  directory = home;
+  folderDisplay.textContent = directory;
+  found.clear();
+  history.length = 0;
+  historyIndex = 0;
+  commandDraft = "";
+  activeTarget = undefined;
+  command.value = "";
+  consoleLog.replaceChildren();
+  reward.hidden = true;
+  trophyButton.hidden = false;
+  trophyButton.setAttribute("aria-expanded", "false");
+  shiftNoteRead = false;
+  counterLogRead = false;
+  showGuide("Πληκτρολογήστε `ls` και πατήστε Enter για να δείτε τα περιεχόμενα του φακέλου.");
+  updateProgress();
+  writeLine("Καλώς ήρθατε στο αρχείο της χριστουγεννιάτικης αγοράς. Τα αρχεία είναι μέρος της προσομοίωσης.", "note");
+  command.focus();
+}
+
+document.querySelector("#start-lab").addEventListener("click", () => {
+  startActions.hidden = true;
+  lab.hidden = false;
+  reset();
+});
+document.querySelector("#reset-lab").addEventListener("click", reset);
+
+document.querySelector("#terminal-form").addEventListener("submit", (event) => {
+  event.preventDefault();
+  const input = command.value.trim();
+  command.value = "";
+  command.focus();
+  if (!input) return;
+
+  history.push(input);
+  historyIndex = history.length;
+  commandDraft = "";
+  writeLine(`${directory} $ ${input}`, "command");
+  try {
+    runCommand(input);
+  } catch (error) {
+    writeLine(error.message, "error");
+  }
+  consoleLog.scrollTop = consoleLog.scrollHeight;
+});
+
+command.addEventListener("keydown", (event) => {
+  if (event.key !== "ArrowUp" && event.key !== "ArrowDown") return;
+  if (!history.length) return;
+  event.preventDefault();
+  if (historyIndex === history.length) commandDraft = command.value;
+  historyIndex = event.key === "ArrowUp"
+    ? Math.max(0, historyIndex - 1)
+    : Math.min(history.length, historyIndex + 1);
+  command.value = historyIndex === history.length ? commandDraft : history[historyIndex];
+  command.setSelectionRange(command.value.length, command.value.length);
+});
+
+hintJump.addEventListener("click", () => hintButton.focus());
+hintButton.addEventListener("click", () => {
+  if (!activeTarget || hintCount >= activeTarget.hints.length) return;
+  const hint = document.createElement("li");
+  renderCodes(hint, activeTarget.hints[hintCount]);
+  hintList.append(hint);
+  hintCount += 1;
+  if (hintCount === activeTarget.hints.length) {
+    hintButton.textContent = "Εμφανίστηκαν όλες οι υποδείξεις";
+    hintButton.setAttribute("aria-disabled", "true");
+  } else {
+    hintButton.textContent = "Δείξε άλλη υπόδειξη";
+  }
+});
+
+const findingsList = document.querySelector("#findings-list");
+for (const target of targets) {
+  const item = document.createElement("li");
+  const finding = document.createElement("strong");
+  const path = document.createElement("code");
+  finding.textContent = target.finding;
+  path.textContent = target.path;
+  item.append(finding, path);
+  findingsList.append(item);
+}
+
+trophyButton.addEventListener("click", () => {
+  if (found.size !== targets.length) return;
+  reward.hidden = false;
+  trophyButton.setAttribute("aria-expanded", "true");
+  document.querySelector("#reward-title").focus();
+  trophyButton.hidden = true;
+  trophyInstruction.textContent = "Το δέμα 24 βρέθηκε στο κιβώτιο 3, κάτω από τον πάγκο με τα φανάρια.";
+  showGuide("Επιλέξτε «Λήψη ευρημάτων» για να αποθηκεύσετε τη διαδρομή σε ένα αρχείο κειμένου.");
+});
+
+document.querySelector("#download-findings").addEventListener("click", () => {
+  if (found.size !== targets.length || reward.hidden) return;
+  const title = "Linux Treasure Hunt · Our findings";
+  const findings = targets.map((target) => `${target.downloadFinding}\n${target.path}`);
+  const file = new Blob([`${[title, ...findings].join("\n\n")}\n`], { type: "text/plain;charset=utf-8" });
+  const url = URL.createObjectURL(file);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = "ieee-treasure-hunt-findings.txt";
+  document.body.append(link);
+  link.click();
+  link.remove();
+  window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+});
+</script>
+</body>
+</html>
